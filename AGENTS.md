@@ -29,38 +29,38 @@ private hostnames, private registry URLs, or encrypted secret files.
 
 ## High-level map
 
-| Path                                                     | Purpose                                                                                                                                                      |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `flake.nix`                                              | Inputs and public outputs: NixOS hosts, Mac home configs, reusable modules, default package env.                                                             |
-| `hosts/macbook/default.nix`                              | Personal Mac standalone home-manager assembly. No nix-darwin.                                                                                                |
-| `hosts/retreat/default.nix`                              | `retreat` headless NixOS assembly. Folds home-manager in as a module (core + linux + claude-code).                                                           |
-| `hosts/retreat/configuration.nix`                        | `retreat` system layer: networking, 1Password CLI, memory + coredump limits; imports the minecraft/btrbk/swap/beszel/sure/enshrouded/plex/timelock siblings. |
-| `hosts/retreat/gameservers.nix`                          | microVM layer for the public game servers: guest isolation firewall, port forwards, the `gameserver` on/off command.                                         |
-| `hosts/retreat/minecraft/`                               | Minecraft packs (`default.nix`), options, the guest module (`service.nix`) and the host module (`host.nix`).                                                 |
-| `hosts/retreat/hardware-configuration.nix`               | `retreat` generated hardware scan (filesystems, kernel modules).                                                                                             |
-| `hosts/rebirth/default.nix`                              | `rebirth` headless home-server assembly. Home layer: git (via base) + shell + shared CLI set.                                                                |
-| `hosts/rebirth/configuration.nix`                        | `rebirth` system layer: Wi-Fi (wpa_supplicant), lid-switch.                                                                                                  |
-| `hosts/rebirth/hardware-configuration.nix`               | `rebirth` generated hardware scan (filesystems, kernel modules).                                                                                             |
-| `modules/home/default.nix`                               | Universal home-manager core bundle.                                                                                                                          |
-| `modules/home/common.nix`                                | Owns the `publicHome.*` option namespace and shared cross-host config.                                                                                       |
-| `modules/home/{git,shell,rust,bun,java}.nix`             | Shared home-manager behavior in the core bundle (git + shell are also on rebirth).                                                                           |
-| `modules/home/onepassword.nix`                           | `SSH_AUTH_SOCK` for the 1Password agent; per-platform socket path.                                                                                           |
-| `modules/home/ssh.nix`                                   | Owns `~/.ssh/config`: aliases for this repo's hosts, plus an `Include config.local` for non-public hosts.                                                    |
-| `modules/home/linux.nix`                                 | Shared Linux layer.                                                                                                                                          |
-| `modules/home/generic-linux.nix`                         | Non-NixOS distro fixups (XDG data dirs, locale archive, fontconfig). Never on NixOS; downstream-only now.                                                    |
-| `modules/home/desktop.nix`                               | Cross-platform GUI dotfile bundle (vscode + zed + warp + jetbrains).                                                                                         |
-| `modules/home/darwin.nix`                                | macOS-only layer. Imports `desktop.nix`.                                                                                                                     |
-| `modules/home/{vscode,zed,warp,jetbrains}.nix`           | Cross-platform dotfile/app modules; each resolves its own per-OS paths.                                                                                      |
-| `modules/home/warp-settings.nix`                         | Shared Warp settings attr schema (macOS + Linux).                                                                                                            |
-| `modules/nixos/default.nix`                              | Shared NixOS base bundle; hosts import this.                                                                                                                 |
-| `modules/nixos/{core,user,ssh,network,memory,btrfs}.nix` | Single-concern base modules: nix/boot/locale/nh, account + hm fold-in, sshd, avahi/tailscale/resolved, zram/earlyoom, btrfs tuning.                          |
-| `lib/identity.nix`                                       | Single-sourced public identity (login name, name, email, SSH public key).                                                                                    |
-| `lib/mk-pkgs.nix`                                        | The one shared nixpkgs instantiation (unfree predicate baked in).                                                                                            |
-| `lib/checks.nix`                                         | CI gates: lint checks, downstream contract checks, host toplevel builds.                                                                                     |
-| `lib/packages.nix`                                       | Stable, platform-agnostic shared CLI package list.                                                                                                           |
-| `lib/unstable-packages.nix`                              | Small platform-agnostic package lane from `nixpkgs-unstable`.                                                                                                |
-| `files/`                                                 | Public dotfiles used by home-manager modules.                                                                                                                |
-| `Brewfile`                                               | Mac-only Homebrew base outside home-manager.                                                                                                                 |
+| Path                                                     | Purpose                                                                                                                                                              |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flake.nix`                                              | Inputs and public outputs: NixOS hosts, Mac home configs, reusable modules, default package env.                                                                     |
+| `hosts/macbook/default.nix`                              | Personal Mac standalone home-manager assembly. No nix-darwin.                                                                                                        |
+| `hosts/retreat/default.nix`                              | `retreat` headless NixOS assembly. Folds home-manager in as a module (core + linux + claude-code).                                                                   |
+| `hosts/retreat/configuration.nix`                        | `retreat` system layer: networking, 1Password CLI, memory + coredump limits; imports the minecraft/btrbk/swap/beszel/cockpit/sure/enshrouded/plex/timelock siblings. |
+| `hosts/retreat/gameservers.nix`                          | microVM layer for the public game servers: guest isolation firewall, port forwards, the `gameserver` on/off command.                                                 |
+| `hosts/retreat/minecraft/`                               | Minecraft packs (`default.nix`), options, the guest module (`service.nix`) and the host module (`host.nix`).                                                         |
+| `hosts/retreat/hardware-configuration.nix`               | `retreat` generated hardware scan (filesystems, kernel modules).                                                                                                     |
+| `hosts/rebirth/default.nix`                              | `rebirth` headless home-server assembly. Home layer: git (via base) + shell + shared CLI set.                                                                        |
+| `hosts/rebirth/configuration.nix`                        | `rebirth` system layer: Wi-Fi (wpa_supplicant), lid-switch.                                                                                                          |
+| `hosts/rebirth/hardware-configuration.nix`               | `rebirth` generated hardware scan (filesystems, kernel modules).                                                                                                     |
+| `modules/home/default.nix`                               | Universal home-manager core bundle.                                                                                                                                  |
+| `modules/home/common.nix`                                | Owns the `publicHome.*` option namespace and shared cross-host config.                                                                                               |
+| `modules/home/{git,shell,rust,bun,java}.nix`             | Shared home-manager behavior in the core bundle (git + shell are also on rebirth).                                                                                   |
+| `modules/home/onepassword.nix`                           | `SSH_AUTH_SOCK` for the 1Password agent; per-platform socket path.                                                                                                   |
+| `modules/home/ssh.nix`                                   | Owns `~/.ssh/config`: aliases for this repo's hosts, plus an `Include config.local` for non-public hosts.                                                            |
+| `modules/home/linux.nix`                                 | Shared Linux layer.                                                                                                                                                  |
+| `modules/home/generic-linux.nix`                         | Non-NixOS distro fixups (XDG data dirs, locale archive, fontconfig). Never on NixOS; downstream-only now.                                                            |
+| `modules/home/desktop.nix`                               | Cross-platform GUI dotfile bundle (vscode + zed + warp + jetbrains).                                                                                                 |
+| `modules/home/darwin.nix`                                | macOS-only layer. Imports `desktop.nix`.                                                                                                                             |
+| `modules/home/{vscode,zed,warp,jetbrains}.nix`           | Cross-platform dotfile/app modules; each resolves its own per-OS paths.                                                                                              |
+| `modules/home/warp-settings.nix`                         | Shared Warp settings attr schema (macOS + Linux).                                                                                                                    |
+| `modules/nixos/default.nix`                              | Shared NixOS base bundle; hosts import this.                                                                                                                         |
+| `modules/nixos/{core,user,ssh,network,memory,btrfs}.nix` | Single-concern base modules: nix/boot/locale/nh, account + hm fold-in, sshd, avahi/tailscale/resolved, zram/earlyoom, btrfs tuning.                                  |
+| `lib/identity.nix`                                       | Single-sourced public identity (login name, name, email, SSH public key).                                                                                            |
+| `lib/mk-pkgs.nix`                                        | The one shared nixpkgs instantiation (unfree predicate baked in).                                                                                                    |
+| `lib/checks.nix`                                         | CI gates: lint checks, downstream contract checks, host toplevel builds.                                                                                             |
+| `lib/packages.nix`                                       | Stable, platform-agnostic shared CLI package list.                                                                                                                   |
+| `lib/unstable-packages.nix`                              | Small platform-agnostic package lane from `nixpkgs-unstable`.                                                                                                        |
+| `files/`                                                 | Public dotfiles used by home-manager modules.                                                                                                                        |
+| `Brewfile`                                               | Mac-only Homebrew base outside home-manager.                                                                                                                         |
 
 The `README.md` has the detailed human-facing explanation. Use this file for quick rules
 and workflow reminders.
@@ -162,6 +162,41 @@ Notes:
 - Stage only files that belong to the requested change. Remember that new files consumed
   by the flake must be `git add`-ed before Nix can see them.
 - Include `flake.lock` only when inputs were intentionally updated.
+
+## Stacked PRs
+
+Dependent changes go up as a stack: the bottom PR targets `main`, and each PR above it
+targets the head branch of the PR below. GitHub's native stacked pull requests (public
+preview as of November 2026, so re-read the
+[docs](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests) before
+relying on a detail here) then let the whole stack land in one action.
+
+- **Form the stack.** Chain the bases (`gh pr edit <n> --base <parent-branch>`). On the
+  web, GitHub recognizes the chain and shows a banner offering to turn the PRs into a
+  stack. From the CLI, `gh stack link <bottom> ... <top>` does the same for existing
+  PRs, bottom first. `gh stack` is an extension that is not installed on retreat by
+  default: `gh extension install github/gh-stack`.
+- **Merge the stack.** Merging a PR in a stack lands it and every unmerged PR below it
+  together, bottom-up, so merging the top PR lands everything. A mid-stack PR cannot be
+  merged on its own. Use the merge-commit method, which gives one merge commit per PR:
+  on the web from the top PR's merge box, or `gh stack merge <top-pr> --merge`.
+  Requirements are evaluated against the stack's base (`main`) for every PR in it.
+- **Prefer landing the whole stack at once.** After a partial merge GitHub rebases the
+  remaining PRs onto the base by itself. The docs disagree on whether server-side
+  rebases are signed, and commits in this repo are SSH-signed, so avoid leaving a
+  remainder for GitHub to rewrite.
+- **Updating a stack uses merges here, not the stack tooling.** `gh stack sync` and
+  `gh stack rebase` rebase every branch and force-push; the docs describe no merge-based
+  alternative. This repo updates branches with merge commits, so bring a child up to
+  date by merging its parent into it (`git merge origin/<parent-branch>`) and pushing
+  normally. Do not run `gh stack sync` or `gh stack rebase`, or otherwise rebase or
+  force-push, unless asked.
+- **Unverified.** The docs require "a fully linear history between its branches" for a
+  stack to merge. Whether a child that was updated by merging its parent in satisfies
+  that has not been tested here. If the merge is refused for that reason, stop and ask
+  rather than rebasing.
+- Stacks need every branch in this repository (no forks). Merging is the user's call: do
+  not merge a PR or a stack unless explicitly asked.
 
 ## Flake input update PRs
 
