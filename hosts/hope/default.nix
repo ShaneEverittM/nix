@@ -57,6 +57,12 @@ inputs.home-manager.lib.homeManagerConfiguration {
       # the shared value washes out text here. Deep-merged over the shared
       # appearance.window block, so override_blur and zoom_level still come from it.
       programs.warp.settings.appearance.window.override_opacity = 90;
+
+      # genericLinux turns on a GPU-driver shim (plus a "run this with sudo" nag on
+      # every switch) for Nix-built GL/Vulkan programs. Every GUI app here comes from
+      # the distro and Nix ships only CLI tools, so there is nothing for it to serve.
+      # Re-enable if a graphical package is ever installed through Nix.
+      targets.genericLinux.gpu.enable = false;
     }
   ];
 }
