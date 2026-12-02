@@ -50,6 +50,13 @@ inputs.home-manager.lib.homeManagerConfiguration {
         enable = true;
         input = 15;
         otherName = "Desktop";
+        # The desktop is usually asleep when the laptop hands the monitor back. Wake
+        # it over the network first, then switch. Its MAC address is learned from
+        # this name whenever desk-switch runs while the desktop is awake.
+        wakePeer = {
+          enable = true;
+          host = "hope.local";
+        };
       };
     }
   ];

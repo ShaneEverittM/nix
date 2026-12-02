@@ -73,9 +73,6 @@ inputs.home-manager.lib.homeManagerConfiguration {
         enable = true;
         input = 26;
         otherName = "Laptop";
-        # So the hub coming back (the laptop ran its own desk-switch) wakes this
-        # machine. Root-only udev rule; activation prints the install command.
-        wakeOnUsbConnect = true;
       };
     }
   ];
