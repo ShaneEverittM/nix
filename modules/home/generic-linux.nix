@@ -41,6 +41,17 @@
   # distro's `cc` instead. mkDefault so a host without a system compiler can opt back in.
   publicHome.rust.installLinker = lib.mkDefault false;
 
+  # KDE keeps a cache of launcher entries (ksycoca) and decides whether to refresh it
+  # from directory timestamps. Everything in the Nix store carries the same 1970
+  # timestamp, so a new or changed .desktop file in the profile is not noticed and
+  # never shows up in KRunner or the application menu. Rebuild the cache after each
+  # activation; a no-op on desktops without KDE.
+  home.activation.refreshKdeAppCache = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    if command -v kbuildsycoca6 >/dev/null 2>&1; then
+      run kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
+    fi
+  '';
+
   home.packages = [
     # Must be the plain family, NOT nerd-fonts.jetbrains-mono: the Nerd Font build
     # registers its families as "JetBrainsMono Nerd Font" (no space, plus the suffix),
