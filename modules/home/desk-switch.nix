@@ -107,7 +107,25 @@ let
         elif [ -r "$mac_file" ]; then
           mac="$(tr -d '[:space:]' < "$mac_file")"
           if wakeonlan "$mac" >/dev/null; then
-            sleep ${toString cfg.wakePeer.delaySeconds}
+            ${
+              if cfg.wakePeer.host != null then
+                ''
+                  # Switch only once it answers: its network comes back several seconds
+                  # after it wakes, and by then its graphics are up to notice the monitor.
+                  waited=0
+                  until ping -c 1 ${if isDarwin then "-t" else "-W"} 1 "$peer" >/dev/null 2>&1; do
+                    waited=$((waited + 1))
+                    if [ "$waited" -ge ${toString cfg.wakePeer.timeoutSeconds} ]; then
+                      echo "desk-switch: ${cfg.otherName} did not answer within ${toString cfg.wakePeer.timeoutSeconds} s; switching anyway" >&2
+                      break
+                    fi
+                    # a ping that fails at once (name not resolving yet) must not spin
+                    sleep 1
+                  done
+                ''
+              else
+                "sleep ${toString cfg.wakePeer.delaySeconds}"
+            }
           else
             echo "desk-switch: could not send the wake-up packet to $mac; switching anyway" >&2
           fi
@@ -142,6 +160,10 @@ let
       }
 
       if [ "$sleep_after" = 1 ]; then
+        # Let the monitor finish leaving first. Its USB hub detaches and its display
+        # disconnects a few seconds after the switch; if that lands while the computer
+        # is half-way into sleep it can abort the sleep or upset the graphics driver.
+        sleep ${toString cfg.sleepDelaySeconds}
         ${
           if isDarwin then
             "pmset sleepnow"
@@ -176,6 +198,16 @@ in
       description = "What to call the other computer in launcher entries and help text.";
     };
 
+    sleepDelaySeconds = lib.mkOption {
+      type = lib.types.ints.unsigned;
+      default = 6;
+      description = ''
+        With `--sleep`, how long to wait between switching the monitor and putting this
+        computer to sleep, so the monitor's USB hub and display have finished
+        disconnecting before the sleep starts.
+      '';
+    };
+
     wakePeer = {
       enable = lib.mkEnableOption "sending a Wake-on-LAN packet to the other computer before switching";
 
@@ -205,12 +237,22 @@ in
         '';
       };
 
+      timeoutSeconds = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 30;
+        description = ''
+          With `host` set: after the wake-up packet, how long to wait for the other
+          computer to answer a ping before switching the monitor regardless.
+        '';
+      };
+
       delaySeconds = lib.mkOption {
         type = lib.types.ints.unsigned;
-        default = 3;
+        default = 12;
         description = ''
-          How long to wait after the wake-up packet before switching the monitor, so
-          the other computer is awake and can detect the display when it arrives.
+          Without `host`: fixed wait after the wake-up packet before switching the
+          monitor, so the other computer is awake and can detect the display when it
+          arrives. A desktop PC can need ten seconds or so to resume.
         '';
       };
     };
