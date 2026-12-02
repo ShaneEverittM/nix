@@ -32,6 +32,7 @@ inputs.home-manager.lib.homeManagerConfiguration {
     ../../modules/home/linux.nix # shared Linux layer
     ../../modules/home/generic-linux.nix # non-NixOS distro fixups (XDG, locale, fonts)
     ../../modules/home/desktop.nix # GUI dotfiles (vscode + zed + warp + jetbrains)
+    ../../modules/home/desk-switch.nix # `desk-switch`: hand the shared monitor to the laptop
     {
       # Personal git identity, single-sourced (already public). repoRoot defaults to
       # ~/.config/nix, which is also the default NH_HOME_FLAKE and out-of-store
@@ -63,6 +64,19 @@ inputs.home-manager.lib.homeManagerConfiguration {
       # the distro and Nix ships only CLI tools, so there is nothing for it to serve.
       # Re-enable if a graphical package is ever installed through Nix.
       targets.genericLinux.gpu.enable = false;
+
+      # The monitor is shared with a laptop on its USB-C input. `desk-switch` (and the
+      # "Sleep and Switch Display" launcher entry) shows the laptop; the monitor's hub,
+      # and with it the keyboard and mouse, follows. 26 (0x1a) is what this monitor
+      # calls USB-C: ddcutil lists it under "Feature: 60" as an unrecognized value.
+      publicHome.deskSwitch = {
+        enable = true;
+        input = 26;
+        otherName = "Laptop";
+        # So the hub coming back (the laptop ran its own desk-switch) wakes this
+        # machine. Root-only udev rule; activation prints the install command.
+        wakeOnUsbConnect = true;
+      };
     }
   ];
 }

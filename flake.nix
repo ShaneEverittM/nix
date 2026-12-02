@@ -119,6 +119,7 @@
         zed = import ./modules/home/zed.nix;
         warp = import ./modules/home/warp.nix;
         jetbrains = import ./modules/home/jetbrains.nix;
+        deskSwitch = import ./modules/home/desk-switch.nix; # opt-in: shared-monitor input switching
       };
 
       nixosModules = {

@@ -44,6 +44,7 @@ It is also designed to be consumed by private consumers, like at work
 | `modules/home/linux.nix`                        | shared Linux layer.                                                                                  |
 | `modules/home/generic-linux.nix`                | non-NixOS distro fixups: XDG dirs, locale, fontconfig.                                               |
 | `modules/home/desktop.nix`                      | cross-platform GUI bundle: vscode + zed + warp + jetbrains.                                          |
+| `modules/home/desk-switch.nix`                  | opt-in `desk-switch` command: hand a shared monitor to the other computer (DDC/CI).                  |
 | `modules/home/darwin.nix`                       | mac-only layer (imports desktop).                                                                    |
 | `modules/home/{vscode,zed,warp,jetbrains}.nix`  | GUI/terminal dotfiles (out-of-store symlinks), per-OS paths.                                         |
 | `modules/home/warp-settings.nix`                | shared Warp settings schema (macOS + Linux).                                                         |

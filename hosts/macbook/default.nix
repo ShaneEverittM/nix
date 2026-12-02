@@ -25,6 +25,7 @@ inputs.home-manager.lib.homeManagerConfiguration {
   modules = [
     ../../modules/home # core bundle (common + git + onepassword + ssh + shell + rust + bun + java)
     ../../modules/home/darwin.nix # Mac GUI bundle (vscode + zed + warp + jetbrains)
+    ../../modules/home/desk-switch.nix # `desk-switch`: hand the shared monitor to the desktop
     {
       # Personal git identity, single-sourced (already public). repoRoot defaults to
       # ~/.config/nix, which is also the default NH_HOME_FLAKE and out-of-store
@@ -41,6 +42,15 @@ inputs.home-manager.lib.homeManagerConfiguration {
 
       # Warp itself is installed via Homebrew (Brewfile cask); Nix only manages its
       # config (settings/themes/keybindings under ~/.warp via modules/home/warp.nix).
+
+      # The monitor at the desk is shared with the desktop (hope), which sits on its
+      # DisplayPort input: 15 (0x0f, "DisplayPort-1"). `desk-switch` shows the desktop;
+      # the monitor's hub (keyboard, mouse) follows.
+      publicHome.deskSwitch = {
+        enable = true;
+        input = 15;
+        otherName = "Desktop";
+      };
     }
   ];
 }
