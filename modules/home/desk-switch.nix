@@ -40,7 +40,7 @@
 
 let
   cfg = config.publicHome.deskSwitch;
-  inherit (pkgs.stdenv) isDarwin isLinux;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
 
   input = toString cfg.input;
 

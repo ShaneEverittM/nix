@@ -7,7 +7,10 @@
 let
   inherit (config.lib.publicHome) sourceFile;
   userConfigDir =
-    if pkgs.stdenv.isDarwin then "Library/Application Support/Code/User" else ".config/Code/User";
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      "Library/Application Support/Code/User"
+    else
+      ".config/Code/User";
 in
 {
   home.file = {

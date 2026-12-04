@@ -53,7 +53,7 @@ in
     home.packages = [
       pkgs.rustup
     ]
-    ++ lib.optionals (pkgs.stdenv.isLinux && cfg.installLinker) [ pkgs.gcc ];
+    ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux && cfg.installLinker) [ pkgs.gcc ];
 
     home.sessionPath = [
       "$HOME/.cargo/bin"

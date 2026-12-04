@@ -39,14 +39,14 @@ in
       # this replaced (an isDarwin export in shell.nix) for downstream consumers. Linux
       # hosts opt in: a bare Linux box need not have 1Password installed, and pointing
       # SSH_AUTH_SOCK at a socket that never appears breaks ssh rather than falling back.
-      default = pkgs.stdenv.isDarwin;
+      default = pkgs.stdenv.hostPlatform.isDarwin;
       description = "Point SSH_AUTH_SOCK at the 1Password SSH agent socket.";
     };
 
     sshAuthSock = lib.mkOption {
       type = lib.types.str;
       default =
-        if pkgs.stdenv.isDarwin then
+        if pkgs.stdenv.hostPlatform.isDarwin then
           "${config.publicHome.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
         else
           "${config.publicHome.homeDirectory}/.1password/agent.sock";

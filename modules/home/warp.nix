@@ -32,7 +32,7 @@ let
   # One entry per config tree Warp reads on this OS. `name` only names the generated
   # store path; the three dirs are home-relative.
   profiles =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       [
         {
           name = "stable";
@@ -140,7 +140,7 @@ in
     # keeps the icon keyed to the old path, so Finder/Dock fall back to a generic
     # folder until the app runs (the running app sets its own Dock icon directly).
     # Re-register the bundle with LaunchServices after linking to refresh the icon.
-    home.activation = lib.mkIf (pkgs.stdenv.isDarwin && cfg.packageSource != "none") {
+    home.activation = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && cfg.packageSource != "none") {
       registerWarpOss = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         app="${config.home.homeDirectory}/Applications/Home Manager Apps/WarpOss.app"
         lsregister="/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister"

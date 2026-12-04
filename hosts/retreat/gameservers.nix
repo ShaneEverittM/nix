@@ -406,10 +406,10 @@ in
         # The guest has no persistent journal and no login, so its console is the only
         # window in. qemu's stdout is the host unit's journal, which makes
         # `gameserver logs <name>` (or journalctl -u microvm@<name>) the server log.
-        services.journald.extraConfig = ''
-          ForwardToConsole=yes
-          MaxLevelConsole=info
-        '';
+        services.journald.settings.Journal = {
+          ForwardToConsole = true;
+          MaxLevelConsole = "info";
+        };
 
         # No login path into a guest at all -- no password, no key, no sshd. Deliberate:
         # it is rebuilt from this flake, and its console is in the host journal.
