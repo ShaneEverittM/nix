@@ -2,12 +2,12 @@
   description = "Platform-agnostic Nix config: NixOS hosts (headless dev box + home server) + standalone home-manager for macOS and a CachyOS desktop";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    # Small package lane for cross-host tools that need to move faster than nixos-26.05.
+    # Small package lane for cross-host tools that need to move faster than nixos-26.11.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     # microVMs for the public game servers on retreat (hosts/retreat/gameservers.nix).

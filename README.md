@@ -102,7 +102,7 @@ templates or appended TOML strings. This is what lets the public modules carry n
 identity/secrets: each host — and the private work repo — supplies its own. The
 interactive shell is **zsh everywhere**; macOS already defaults to it, and the NixOS
 hosts set shane's login shell declaratively in the shared base
-(`modules/nixos/user.nix`). Everything is pinned to the **nixos-26.05** release across
+(`modules/nixos/user.nix`). Everything is pinned to the **nixos-26.11** release across
 the baseline inputs, with a single stable `nixpkgs` (`follows` threaded through the main
 inputs). A separate `nixpkgs-unstable` input is used only for the small cross-host
 package lane in `lib/unstable-packages.nix`, for tools that need to move faster than the
@@ -202,7 +202,7 @@ One-time bootstrap, after installing Nix (with flakes enabled):
 # nh isn't on PATH until the first activation, so run home-manager straight from the
 # flake. -b moves the distro's stock ~/.zshrc, ~/.bashrc and any hand-written
 # ~/.ssh/config aside instead of refusing to activate over them.
-nix run home-manager/release-26.05 -- switch -b backup --flake ~/.config/nix#shane@hope
+nix run home-manager/release-26.11 -- switch -b backup --flake ~/.config/nix#shane@hope
 ```
 
 After that, `nh home switch` is enough. The shared shell config is zsh, but CachyOS

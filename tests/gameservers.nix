@@ -31,6 +31,11 @@ pkgs.testers.runNixOSTest {
 
       virtualisation.memorySize = 2048;
 
+      # retreat's own uplink stack (hosts/retreat/configuration.nix, not imported
+      # here): networkd alone, so dhcpcd never manages the same links as the taps.
+      networking.useNetworkd = true;
+      networking.useDHCP = false;
+
       users.users.${operator} = {
         isNormalUser = true;
         uid = 1000;
