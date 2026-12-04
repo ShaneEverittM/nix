@@ -36,11 +36,13 @@ let
       [
         {
           name = "stable";
+          settings = { };
           configDir = ".warp";
           themeDir = ".warp/themes";
         }
         {
           name = "oss";
+          settings = { };
           configDir = ".warp-oss";
           themeDir = ".warp-oss/themes";
         }
@@ -51,6 +53,9 @@ let
           name = "linux";
           configDir = ".config/warp-terminal";
           themeDir = ".local/share/warp-terminal/themes";
+          # Warp's "Use Wayland for window management" toggle. The GUI can't flip it
+          # here because settings.toml is a read-only store link.
+          settings.system.force_x11 = !cfg.wayland;
         }
       ];
 
@@ -63,7 +68,7 @@ let
       "${profile.configDir}/settings.toml" = {
         source = warpToml.generate "warp-${profile.name}-settings.toml" (mkSettings {
           themeDir = "${config.publicHome.homeDirectory}/${profile.themeDir}";
-          overrides = cfg.settings;
+          overrides = lib.recursiveUpdate profile.settings cfg.settings;
         });
         force = true;
       };
@@ -109,6 +114,12 @@ in
       type = lib.types.attrs;
       default = { };
       description = "Warp settings attrs merged with the public defaults before TOML generation.";
+    };
+
+    wayland = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Linux only: run Warp as a native Wayland client instead of under XWayland.";
     };
   };
 

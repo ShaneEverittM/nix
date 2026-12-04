@@ -112,6 +112,14 @@ in
 
     programs.nh = {
       enable = true;
+      # nh pipes builds through nix-output-monitor. The stable build of it rejects
+      # the activity type Determinate Nix emits (10113), printing a
+      # "ParseNixJSONMessageError" for each one, which buries whatever activation
+      # prints afterwards. The nixpkgs-unstable build of the same version parses
+      # them. Drop the override once stable carries the fix.
+      package = pkgs.nh.override {
+        inherit (pkgsUnstable) nix-output-monitor;
+      };
     }
     // lib.optionalAttrs (cfg.nh.homeFlake != null) {
       homeFlake = toString cfg.nh.homeFlake;
