@@ -250,12 +250,13 @@ and nothing else. `hosts/retreat/gameservers.nix` is the game-agnostic layer:
 the packs via `publicMinecraft.servers.<name>`; `options.nix` holds the option
 declarations; `service.nix` is the **guest** half (the systemd unit, readiness probe,
 sandbox, and the snapshot hooks); `host.nix` is the **host** half (pack storage, world
-subvolumes, btrbk hooks, one guest per pack). Today that's **atm10** (Java 21, enabled
-by default) and **craftoria** (Java 25, disabled by default).
+subvolumes, btrbk hooks, one guest per pack). Today that's **ftb-evolution-2** (Java 25,
+enabled by default), plus **atm10** (Java 21) and **craftoria** (Java 25), both disabled
+by default.
 
-Both deliberately share **25565**, which puts them on one network slot: starting either
-stops the other, and players keep one address whichever is up. Running both at once is a
-port change on one of them.
+All of them deliberately share **25565**, which puts them on one network slot: starting
+one stops the others, and players keep one address whichever is up. Running two at once
+is a port change on one of them.
 
 Pack trees live in `/var/lib/minecraft/<pack>`, owned by a dedicated `minecraft` account
 (fixed UID 25565 on the host and in every guest) and shared into the pack's guest at the
@@ -265,6 +266,28 @@ beneath it. To work on a pack by hand, `sudo -u minecraft -s`. Pack installation
 the unit's preflight fails fast and legibly when any of it is missing or when a pack's
 declared ports disagree with `server.properties`. A guest's RAM (`memory`) is a hard
 ceiling and must stay roughly 3 GiB above `-Xmx` in `user_jvm_args.txt`.
+
+FTB packs have no server zip; they install with FTB's server installer, a static binary
+that runs on NixOS as is (`<version>` is the release's ID from FTB's site or API):
+
+```bash
+cd /var/lib/minecraft/ftb-evolution-2
+curl -fL -o serverinstaller \
+  https://api.feed-the-beast.com/v1/modpacks/public/modpack/135/<version>/server/linux
+chmod +x serverinstaller
+./serverinstaller -pack 135 -version <version> -dir "$PWD" -auto -force -no-java
+```
+
+`-force` is there because tmpfiles has already created `world/`, so the directory is not
+empty. `java` must be on `PATH` for the NeoForge step
+(`nix shell nixpkgs#jdk25_headless`). `user_jvm_args.txt` comes with the pack;
+`eula.txt` and `server.properties` still have to be written by hand.
+
+Before the first start, also run `mkdir -p local && touch local/default-used.marker` in
+the pack directory. The pack's `default-server-properties` mod otherwise replaces
+`server.properties` with its own defaults on first launch, which turns RCON back off:
+the server comes up and is playable, but never reports ready, and systemd kills it at
+the 20-minute start timeout.
 
 RCON and the console FIFO still exist, but only inside the guest, where the readiness
 probe and the snapshot hooks use them; there is no operator console on the host. Run

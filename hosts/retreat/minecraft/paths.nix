@@ -11,4 +11,5 @@
 {
   craftoria = "/var/lib/minecraft/craftoria";
   atm10 = "/var/lib/minecraft/atm10";
+  ftb-evolution-2 = "/var/lib/minecraft/ftb-evolution-2";
 }
