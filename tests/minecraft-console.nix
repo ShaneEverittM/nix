@@ -94,7 +94,7 @@ pkgs.testers.runNixOSTest {
     # up is decided by whether the host starts its VM, not by anything in here. Each
     # comes up with its FIFO socket (%t = /run for a system unit), as the dedicated
     # account.
-    for name in ["atm10", "craftoria"]:
+    for name in ["atm10", "craftoria", "ftb-evolution-2"]:
         machine.wait_until_succeeds(f"systemctl is-active {name}.socket")
         machine.wait_for_file(f"/run/{name}.stdin")
         machine.wait_until_succeeds(f"systemctl is-active {name}.service")

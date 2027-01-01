@@ -9,7 +9,8 @@ _: {
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
-    # Minecraft servers (ATM10, Craftoria 2), each in its own microVM (./gameservers.nix).
+    # Minecraft servers (FTB Evolution 2, ATM10, Craftoria 2), each in its own
+    # microVM (./gameservers.nix).
     ./minecraft
     # btrbk: twice-daily local snapshots of home + the Minecraft world subvolumes.
     ./btrbk.nix

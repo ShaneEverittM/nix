@@ -31,6 +31,11 @@ pkgs.testers.runNixOSTest {
 
       virtualisation.memorySize = 2048;
 
+      # networkd manages only the taps here (the test driver's own NICs are configured by
+      # other means), and those are exempt from "online" -- so the wait could only ever
+      # time out, at two minutes per boot.
+      systemd.network.wait-online.enable = false;
+
       users.users.${operator} = {
         isNormalUser = true;
         uid = 1000;
@@ -84,7 +89,9 @@ pkgs.testers.runNixOSTest {
         ];
         serviceConfig = {
           ExecStart = lib.mkForce "${pkgs.coreutils}/bin/sleep infinity";
-          ExecStop = lib.mkForce "";
+          # A real guest takes a while to shut down. That window is what the tap handover
+          # between rivals has to survive, so an instant stop would hide a broken one.
+          ExecStop = lib.mkForce "${pkgs.coreutils}/bin/sleep 2";
           ExecStartPost = lib.mkForce [ ];
           ExecStopPost = lib.mkForce [ ];
         };
@@ -134,6 +141,8 @@ pkgs.testers.runNixOSTest {
         machine.wait_until_succeeds("systemctl is-active microvm@beta.service")
         assert not active("alpha") and not enabled("alpha")
         assert enabled("beta")
+        # The tap belongs to the newcomer now: the rival's teardown must not take it away.
+        machine.succeed("test -e /sys/class/net/vm-gs1")
         # gamma is on another slot and is none of beta's business.
         assert active("gamma") and enabled("gamma")
         # start (without enable) also evicts the rival, but leaves the boot flags alone.
@@ -141,6 +150,8 @@ pkgs.testers.runNixOSTest {
         machine.wait_until_succeeds("systemctl is-active microvm@alpha.service")
         assert not active("beta")
         assert enabled("beta") and not enabled("alpha")
+        # Same handover in the other direction.
+        machine.succeed("test -e /sys/class/net/vm-gs1")
         # The players column: stopped servers show "-"; a running one with a query
         # configured that does not answer (the stand-in hypervisor never will) shows "?".
         listing = machine.succeed("su - ${operator} -c 'gameserver list'")
