@@ -56,6 +56,7 @@ let
   rivals = name: lib.filter (n: n != name && cfg.servers.${n}.slot == cfg.servers.${name}.slot) names;
 
   unit = name: "microvm@${name}.service";
+  tapUnit = name: "microvm-tap-interfaces@${name}.service";
 
   # One DNAT line per forwarded port. `--dst-type LOCAL` limits it to traffic addressed
   # to this host (any interface: WAN via the router, LAN, tailnet), so it never rewrites
@@ -431,6 +432,15 @@ in
           overrideStrategy = "asDropin";
           conflicts = map unit (rivals name);
           after = map unit (lib.filter (r: r < name) (rivals name));
+        }
+      ) cfg.servers
+      # The tap is set up by its own unit, which the ordering above does not reach: left
+      # alone, the newcomer's tap-up runs while the rival is still shutting down, and the
+      # rival's tap-down then deletes the device they share by name.
+      // lib.mapAttrs' (
+        name: _:
+        lib.nameValuePair "microvm-tap-interfaces@${name}" {
+          after = map tapUnit (lib.filter (r: r < name) (rivals name));
         }
       ) cfg.servers
       // {
