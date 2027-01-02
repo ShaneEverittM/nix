@@ -250,13 +250,20 @@ and nothing else. `hosts/retreat/gameservers.nix` is the game-agnostic layer:
 the packs via `publicMinecraft.servers.<name>`; `options.nix` holds the option
 declarations; `service.nix` is the **guest** half (the systemd unit, readiness probe,
 sandbox, and the snapshot hooks); `host.nix` is the **host** half (pack storage, world
-subvolumes, btrbk hooks, one guest per pack). Today that's **ftb-evolution-2** (Java 25,
-enabled by default), plus **atm10** (Java 21) and **craftoria** (Java 25), both disabled
+subvolumes, btrbk hooks, one guest per pack). Today that's **ftb-evolution-2** (Java 25)
+and **atm10** (Java 21), both enabled by default, plus **craftoria** (Java 25), disabled
 by default.
 
-All of them deliberately share **25565**, which puts them on one network slot: starting
-one stops the others, and players keep one address whichever is up. Running two at once
-is a port change on one of them.
+Packs that share a port share a network slot: starting one stops the other, and players
+keep one address whichever is up. **ftb-evolution-2** and **craftoria** share **25565**
+that way. **atm10** has **25566** to itself, so it runs alongside. A pack on a port
+other than 25565 also needs, outside this repo:
+
+- `server-port` in its `server.properties` set to match (the preflight checks);
+- that TCP port forwarded to retreat on the router;
+- optionally a DNS `SRV` record, so players can type a bare name:
+  `_minecraft._tcp.<name>` with priority 0, weight 5, the port, and as its target the
+  hostname that already points at the house (an A/AAAA name, not a CNAME).
 
 Pack trees live in `/var/lib/minecraft/<pack>`, owned by a dedicated `minecraft` account
 (fixed UID 25565 on the host and in every guest) and shared into the pack's guest at the
